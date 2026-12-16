@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Play the Lake Course at Stillwater Golf Club. Choose regular or championship tees and explore all 18 holes with a live wind, shot tracer and illustrated scorecard.">
+<meta name="theme-color" content="#122e2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%20-2%2048%2048%22%3E%3Crect%20x%3D%22-4%22%20y%3D%22-2%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23113931%22/%3E%3Cg%20stroke%3D%22%23f6d795%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23f6d795%22%20stroke%3D%22none%22%20d%3D%22M20%200Q19%206%2012%2013.5L17%2012Q14%2017%208%2021.3L15.5%2020Q12%2025%205%2029.4L13%2028L8%2032.5%2019%2030.6%2019%2036%2021%2036%2021%2030.6%2032%2032.5%2027%2028%2035%2029.4Q28%2025%2024.5%2020L32%2021.3Q26%2017%2023%2012L28%2013.5Q21%206%2020%200%22/%3E%0A%20%20%3Cpath%20d%3D%22M2%2035.5Q9%2034%2016%2035.5T30%2036L38%2035M9%2039.5Q14%2039%2020%2040T31%2039.5%22%20stroke-width%3D%221.55%22/%3E%3C/g%3E%3C/svg%3E">
+<title>Stillwater Golf Club · Lake Course</title>
+<style>/* STYLE */</style></head>
+<body data-phase="loading">
+<div id="courseViewport">
+<canvas id="world"></canvas><canvas id="lines"></canvas>
+<div id="shade"></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<defs>
+ <symbol id="pine" viewBox="0 0 40 44">
+  <path fill="currentColor" stroke="none" d="M20 0Q19 6 12 13.5L17 12Q14 17 8 21.3L15.5 20Q12 25 5 29.4L13 28L8 32.5 19 30.6 19 36 21 36 21 30.6 32 32.5 27 28 35 29.4Q28 25 24.5 20L32 21.3Q26 17 23 12L28 13.5Q21 6 20 0"/>
+  <path d="M2 35.5Q9 34 16 35.5T30 36L38 35M9 39.5Q14 39 20 40T31 39.5" stroke-width="1.55"/>
+ </symbol>
+ <symbol id="gear" viewBox="0 0 24 24"><path d="m9.5 4 .6-2h3.8l.6 2 2.4 1.4 2.2-.4 1.9 3.4-1.6 1.8v3.4l1.6 1.9-1.9 3.3-2.2-.4-2.4 1.4-.6 2.2h-3.8l-.6-2.2-2.4-1.4-2.2.4L3 15.5l1.6-1.9v-3.4L3 8.4 4.9 5l2.2.4Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 8a6 6 0 0 1 0 8m2.9-11a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="replayIcon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.5 7.2M4 4v7h6"/><path d="m11 8 6 4-6 4z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="iron" viewBox="0 0 44 52"><path d="M35 2 23 32Q18 34 15 31L8 29Q2 28 3 35L5 42Q7 48 12 47L23 44Q29 42 30 35L40 4M7 33l14 2M8 37l15 1M10 42l12-1M31 16l4 1M30 20l4 1" stroke-width="2.1"/><path d="M36 3 31 16 35 17 40 4Z" fill="currentColor"/></symbol>
+ <symbol id="point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="wood" viewBox="0 0 44 52"><path d="m35 3-9 26c-9 0-19-6-23 3-4 11 7 17 17 16 9-1 13-6 13-13l7-30zM31 16l5 2M30 20l5 2M6 38q6 6 20 3M10 34l11 2" stroke-width="2.2"/></symbol>
+ <symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V2"/><path stroke="none" fill="currentColor" d="M5 2 22 7 5 13Z"/></symbol>
+ <symbol id="grass" viewBox="0 0 24 24"><path d="M3 20h18M8 20Q7 13 2 10q6 0 9 8M11 16Q12 6 17 3q-2 6-2 11m-2 5q2-8 9-9-4 4-5 10"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
+ <symbol id="compass" viewBox="0 0 40 40"><path d="M20 2v3m0 30v3M2 20h3m30 0h3M7 7l2 2m22 22 2 2M7 33l2-2M31 9l2-2" opacity=".67"/><path fill="currentColor" stroke="none" d="M20 7 27 30 20 26 13 30Z"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"/></symbol>
+ <symbol id="moveRange" viewBox="0 0 24 24"><path d="M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5"/></symbol>
+</defs>
+</svg>
+<div id="loading"><svg class="brand"><use href="#pine"/></svg><h1>Stillwater</h1><div class="small" id="preparing">Preparing the course</div></div>
+<header id="bug" class="glass">
+ <div class="crest"><svg><use href="#pine"/></svg></div>
+ <div class="title"><div id="holeName"></div><div id="details" class="small"></div></div>
+ <div id="stroke"><span class="small">Stroke</span><b>1</b></div>
+ <button id="roundCard" title="Lake Course scorecard (S)" aria-haspopup="dialog" aria-label="Open scorecard"><b id="vsPar">E</b><span class="small">Scorecard</span></button>
+</header>
+<div id="routes" class="glass" hidden><button id="routeA"></button><button id="routeB"></button></div>
+<button class="glass" id="leaveRange" hidden>Return to round</button>
+<nav id="tools">
+ <button id="wind" class="glass" title="Adjust wind"><svg id="needle"><use href="#compass"/></svg><span><b>4</b> mph</span></button>
+ <div class="glass" id="switches">
+ <button id="volume" title="Sound (M)" aria-label="Toggle sound"><svg><use href="#sound"/></svg></button>
+ <button id="angle" title="Change camera (C)" aria-label="Change camera"><svg><use href="#cam"/></svg></button>
+ <button id="menu" title="Settings (Esc)" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+ </div>
+</nav>
+<div id="marker">
+ <div>
+  <button id="stickNear" aria-label="Move stick one yard closer" title="Closer by one yard ([)">−</button>
+  <span id="stickReadout">
+   <span class="stickLine"><svg aria-hidden="true"><use href="#flag"/></svg><b id="distance"></b><span id="grade"><svg><use href="#down"/></svg><span></span></span></span>
+   <span id="stickRemaining"></span>
+  </span>
+  <button id="stickFar" aria-label="Move stick one yard farther" title="Farther by one yard (])">+</button>
+ </div>
+ <i></i>
+</div>
+<div id="message" role="status"></div>
+<div id="intro">
+ <div class="label"><svg><use href="#pine"/></svg><div class="small">Stillwater Golf Club</div></div>
+ <h1 id="introTitle"></h1><div id="introFacts" class="small"></div><div id="introClub"></div><p id="introNote"></p>
+</div>
+<button class="glass pill" id="skip"><span id="skipText">Skip flyover</span><svg><use href="#chev"/></svg></button>
+<div id="address">
+ <div id="club">
+  <div id="lie" class="small"><svg><use href="#grass"/></svg><span>Tee box</span><select id="teeQuick" aria-label="Choose tees for the round"><option value="regular">Regular tees</option><option value="championship">Championship tees</option></select></div>
+  <div class="row" id="clubRow">
+   <button id="prev" class="circle" title="Longer club (↑)" aria-label="Longer club"><svg class="prev"><use href="#chev"/></svg></button>
+   <svg class="clubArt"><use href="#iron"/></svg>
+   <div><strong id="clubName">Driver</strong><div id="carry">267 yd carry</div></div>
+   <button id="next" class="circle" title="Shorter club (↓)" aria-label="Shorter club"><svg><use href="#chev"/></svg></button>
+  </div>
+  <button id="shape" title="Change shot shape (Q / E)">Straight</button>
+ </div>
+ <div id="controls">
+  <div id="stage">
+   <div class="row"><span id="phaseHint">Power</span>
+    <button id="how" aria-haspopup="dialog" aria-controls="lesson">How to swing</button>
+    <span id="target"></span></div>
+   <div id="swingBar" title="Set power from left to right. Strike at center on the return from the right.">
+    <div class="rail">
+     <div id="fill"></div><div id="zone"></div><div id="stockLine"></div>
+     <div id="sweet"></div><div id="strikeZone"></div>
+     <div id="tick"></div><div id="returnTick"></div>
+    </div>
+   </div>
+   <div id="scale"><span>0</span><span>50</span><span>100%</span><b id="max"></b></div>
+   <div id="strikeScale"><span>Late · right</span><span>Center</span><span>Early · left</span></div>
+  </div>
+  <div id="actions">
+   <div class="row aim"><button id="left" class="circle" aria-label="Aim left" title="Aim left (←)"><svg class="prev"><use href="#chev"/></svg></button><span>Aim</span><button id="right" class="circle" aria-label="Aim right" title="Aim right (→)"><svg><use href="#chev"/></svg></button></div>
+   <button id="swing"><span id="swingText">Swing</span><kbd>Space</kbd></button>
+  </div>
+ </div>
+ <section id="map" aria-label="Yardage book">
+   <button id="expand" aria-expanded="false" aria-label="Enlarge yardage book" title="Enlarge yardage book">
+    <span>Yardage book</span><span id="advice"></span><svg><use href="#full"/></svg>
+   </button>
+   <div id="chart"><canvas id="plan" aria-label="Tap or drag the gold target to aim. Pinch or scroll to zoom."></canvas>
+     <div id="lens"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+     <button id="fitMap" title="Focus on target or fit the hole">Target</button>
+   </div>
+   <div class="yardages"><div><span id="measure">Target</span><b id="toMark"></b></div><div><span id="remain">To pin</span><b id="fromMark"></b></div></div>
+   <div id="hazard"></div>
+   <div id="moreBook">
+    <div class="bookRow"><button id="nearer" aria-label="Move closer one yard">−1 yd</button><span id="position"></span><button id="farther" aria-label="Move farther one yard">+1 yd</button></div>
+    <div class="bookRow" id="compareRow"><button id="compare">Save A</button><button id="comparison"></button></div>
+    <div class="bookRow"><button id="resetAim">Reset aim</button><button id="doneMap">Done</button></div>
+   </div>
+ </section>
+</div>
+<div id="telemetry" class="glass">
+ <div><span class="small">Distance</span><span></span></div>
+ <div><span class="small">Ball speed</span><span></span></div>
+ <div><span class="small" id="apexLabel">Apex</span><span></span></div>
+ <div id="spinField"><span class="small">Spin</span><span></span></div>
+</div>
+<div id="recap"></div>
+<div id="history" class="glass" hidden><div id="lastInfo"></div><div><button id="retry" title="Retry previous shot (T)">Retry shot</button><button id="replay"><svg><use href="#replayIcon"/></svg>Replay</button></div></div>
+<button id="fast" class="glass pill">Skip flight</button>
+<div id="scorecard" class="glass">
+ <svg class="brand"><use href="#pine"/></svg><span class="small" id="resultName"></span>
+ <h1></h1><div id="scoreline"></div><div id="results"></div>
+ <button id="summary"></button>
+ <button id="proceed" class="primary"></button>
+ <div class="row"><button id="again" class="secondary">Retry shot</button><button id="watch" class="secondary">Replay putt</button></div>
+</div>
+<div id="curtain"></div>
+<aside id="settings" class="glass">
+ <div class="row"><h2>Round settings</h2><button class="circle" id="exit" aria-label="Close settings"><svg><use href="#close"/></svg></button></div>
+ <div class="row roundActions">
+  <button id="openCard">Lake Course scorecard</button>
+  <button id="newGame" aria-haspopup="dialog">New game</button>
+ </div>
+ <div class="settingsList">
+  <label>Round<select id="roundSelect"><option value="full">All 18 holes</option><option value="front">Front nine · 1–9</option><option value="back">Back nine · 10–18</option></select></label>
+  <label>Tees<select id="teeSelect"><option value="regular">Regular · 6,800 yd</option><option value="championship">Championship · 7,200 yd</option></select></label>
+  <div id="teeNote"></div>
+  <label>Difficulty<select id="level"><option value="0">Relaxed</option><option value="1" selected>Club</option><option value="2">Pro</option></select></label>
+  <div id="rule"></div>
+  <label>Wind speed <input id="speed" type="range" min="0" max="22"><output id="mph"></output></label>
+  <label>Wind toward <input id="direction" type="range" min="0" max="359"><output id="deg"></output></label>
+  <div id="windNote"></div>
+  <label>Green speed<select id="stimp"><option value="8">8 ft</option><option value="10" selected>10 ft</option><option value="12">12 ft</option></select></label>
+  <label>Graphics<select id="quality"><option value="2">Ultra</option><option value="1">High</option><option value="0">Performance</option></select></label>
+  <label>Shot tracer<input type="checkbox" id="tracer" checked></label>
+  <label>Sound<input type="checkbox" id="audio" checked></label>
+ </div>
+ <div class="row"><button id="walk" class="secondary">Fly over hole</button><button id="fullscreen" class="secondary">Full screen</button></div>
+ <details id="info"><summary>Controls &amp; rules</summary>
+  <p>Drag the stick or fairway up to aim farther and down to aim closer. The top number is the distance from the ball to the stick. Below it is the distance from the stick to the pin. Tap − or + for one yard, or hold to keep moving.</p>
+  <p>Drag sideways or use ← → to change direction. Hold Shift for fine adjustments. Use ↑ ↓ to change clubs and Q / E for draw or fade. The wind arrow points where the air is moving.</p>
+  <p>Press Space or Swing to begin. For a carry shot, gold marks 100% of the club’s rated carry on level ground in calm air. Moving the stick only changes your aim and the distances you see. Press early for less power or push into orange for more. The meter returns through orange once, then resets.</p>
+  <p>In Club and Pro, press a third time at the center of the return sweep. Early goes left, late goes right. Extra power tightens the zone and amplifies mistakes. Relaxed handles contact automatically. Esc cancels.</p>
+  <p>Chips and putts stop at 100%. Gold shows the roll in Club and Relaxed. In Pro, animated arrows show downhill slope. Faster arrows mean steeper ground.</p>
+  <p>Light rough costs a few yards. Taller grass takes more carry off the same swing. In rough, the club panel shows rated carry with the estimated loss in parentheses. Wind, slope and lie affect the shot. A water ball or out of bounds costs one penalty stroke and returns you to your previous lie.</p>
+  <p>The yardage book closes when you select the putter. For other clubs, press B to expand it. Drag the marker, tap any spot, or adjust by a yard with [ and ]. Zoom with the wheel or a pinch. When zoomed, drag the background to pan. Save A to compare two lines. Press T to retry your previous shot.</p>
+  <p>Press S for the scorecard or to practice a hole. After you hole out, press Return or select Next to continue. The last hole opens your final scorecard.</p>
+  <p>C changes the camera. R replays the last shot. M toggles sound. Esc closes menus. Space skips a flyover or replay.</p>
+ </details>
+ <button id="resume" class="primary">Resume round</button>
+ <button id="restart">Restart hole</button>
+</aside>
+</div>
+<dialog id="confirmGame" aria-labelledby="gameHeading" aria-describedby="gameWarning">
+ <span class="small">Stillwater Golf Club</span>
+ <h2 id="gameHeading">Start a new game?</h2>
+ <p id="gameWarning"></p>
+ <div class="row">
+  <button id="cancelGame" class="secondary" autofocus>Cancel</button>
+  <button id="startGame" class="primary">New game</button>
+ </div>
+</dialog>
+<dialog id="book" aria-labelledby="bookHeading">
+ <div class="row bookHeader">
+  <svg class="brand"><use href="#pine"/></svg>
+  <div><span class="small" id="bookTee">Regular tees</span><h2 id="bookHeading">Front nine</h2></div>
+  <strong id="runningScore"></strong>
+  <button class="circle" id="closeCard" aria-label="Close scorecard" autofocus><svg><use href="#close"/></svg></button>
+ </div>
+ <div id="nineSwitch" role="group" aria-label="Scorecard pages">
+   <button id="frontCard" aria-controls="spread">Front nine</button><button id="backCard" aria-controls="spread">Back nine</button>
+   <span id="nineStats"></span>
+ </div>
+ <div id="scrollMap"><div id="spread">
+   <div id="plates" aria-label="Select a hole for playing tips"></div>
+   <table id="totals" aria-label="Front nine scores"></table>
+ </div></div>
+ <div class="bookActions"><div><b id="choiceName"></b><p id="choiceNote"></p></div>
+  <button id="practice"></button><button id="backToRound"></button><button id="cardNew" hidden>New game</button>
+ </div>
+</dialog>
+<dialog id="lesson" aria-labelledby="lessonHeading">
+ <div class="row"><span id="lessonMode" class="small"></span>
+  <button id="dismissLesson" class="circle" aria-label="Close swing guide"><svg><use href="#close"/></svg></button></div>
+ <h2 id="lessonHeading">How to swing</h2>
+ <p>Use the arrows by <strong id="currentClub"></strong> at bottom left to change clubs. <span id="lessonAim"></span></p>
+ <ol>
+  <li><b>Swing</b><p>Press <strong>Space</strong> or tap <strong>Swing</strong> to start. Each press counts on touch-down. Start with a finger or stylus for a slower meter.</p></li>
+  <li><b>Set power</b><p id="lessonPower"></p>
+   <div class="example" id="powerExample" aria-hidden="true"><i></i></div></li>
+  <li id="lessonContact"><b>Strike</b><p>Press when the returning line enters the gold center. Early pulls left and late pushes right. Extra power makes timing harder.</p>
+   <div class="example" id="strikeExample" aria-hidden="true"><i></i></div></li>
+ </ol>
+ <div id="shortcut"></div>
+ <button class="primary" id="doneLesson" autofocus>Back to the course</button>
+</dialog>
+<noscript>Stillwater requires JavaScript and WebGL 2.</noscript>
+<script>/* JS */</script></body></html>

@@ -1,0 +1,29 @@
+{
+  "name": "stillwater-golf",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test.js && node course-test.js && node playability-test.js && node swing-test.js && node swing-sequence-test.js",
+    "test:browser": "node browser-test.mjs",
+    "benchmark": "node browser-test.mjs --benchmark",
+    "capture": "node capture.mjs",
+    "test:round": "node round-test.mjs",
+    "test:nines": "node nines-test.mjs",
+    "test:championship": "node round-test.mjs --championship",
+    "test:transitions": "node transition-test.mjs",
+    "test:tablet": "node tablet-test.mjs",
+    "test:press": "node press-test.mjs",
+    "test:yardage": "node yardage-test.mjs",
+    "test:controls": "node control-test.mjs",
+    "card": "node print-card.mjs",
+    "benchmark:front": "node gamebench.mjs"
+  },
+  "dependencies": {
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.58.2"
+  }
+}
