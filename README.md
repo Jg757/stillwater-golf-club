@@ -30,7 +30,7 @@
 
 ## Play
 
-[Download the standalone game](https://github.com/Jg757/stillwater-golf-club/releases/download/lake-course/Stillwater-Golf-Club.html) and open it in a browser with WebGL 2 and hardware acceleration. The file includes Three.js and all game assets.
+[Download Stillwater · Wind & Light](https://github.com/Jg757/stillwater-golf-club/releases/download/wind-and-light/Stillwater-Wind-and-Light.html) and open it in a browser with WebGL 2 and hardware acceleration. The file includes Three.js and all game assets.
 
 Each hole opens with a flight from behind the selected tee along the playing route to the green. Press **Space** or **Skip flyover** to get straight to the tee. Use **Gear → Fly over hole** for a slower pass. Audio starts after an interaction. Add `?play` to the URL to skip the opening flyover or `?tees=championship` to start from the back tees.
 
@@ -42,7 +42,9 @@ The game starts on No. 1 for all 18 holes. Use **Gear → Round** before the fir
 
 Before your first stroke, open **Regular tees** above the club at bottom left or **Gear → Tees**. Your selection lasts for the round. White markers identify the regular tees and gold markers identify the championship tees.
 
-The top left shows the hole, par, distance to the pin, stroke and cumulative score. **E** means even. The red flag stays at the cup. Drag the aiming stick or the fairway up and down to measure a longer or shorter shot. Drag sideways to aim. Use the plus and minus buttons for single yards. The readout shows the distance to the stick and how far you would have left. Allow for wind, elevation, shot shape and roll.
+The top left shows the hole, par, distance to the pin, stroke and cumulative score. **E** means even. The red flag stays at the cup. Drag the aiming stick up and down to measure a longer or shorter shot, or sideways to aim. Use the plus and minus buttons for single yards. The readout shows the distance to the stick and how far you would have left. Allow for wind, elevation, shot shape and roll.
+
+Scroll or pinch over the course to zoom around the golfer. Drag the course to orbit after zooming, or hold **Shift** and drag to orbit from the standard view. On the green, drag left or right to aim your putt with a steady camera. Use **Shift** while dragging to orbit there. The shot camera follows the ball in flight and restores your view at the next lie.
 
 Press **B** or tap the expand icon to open the yardage book. Tap a spot or drag the target to move the same stick on the course. Pinch or scroll to zoom, then drag the background to pan. **Save A** keeps one line for comparison. Pick a second spot and tap the saved distances to switch between them. **Reset aim** restores the starting line.
 
@@ -77,11 +79,11 @@ The label above the club identifies **Light rough**, **Rough** or **Heavy rough*
 | Control | Action |
 | --- | --- |
 | ↑ / ↓ or the arrows by the club name | Choose a longer or shorter club |
-| ← / →, drag, or the on-screen aim buttons | Change direction |
+| ← / →, drag the stick or putting surface, or use the aim buttons | Change direction |
 | Drag up or down, − / + on the stick, or [ and ] | Adjust target distance |
 | Q / E or the shot-shape button | Cycle draw, straight, and fade |
 | Space or the large swing button | Start, set power, then time contact |
-| C or the camera button | Cycle player view, tee camera, and target preview |
+| C or the camera button | Reset the free camera, or cycle the fixed angles from the standard view |
 | B or the expand icon | Open or close the yardage book |
 | S or Scorecard | Inspect both nines or select a practice hole |
 | R or Replay | Watch the last shot at half speed |
@@ -106,7 +108,7 @@ The gear menu lets you change difficulty independently of tees. A clean strike a
 
 ### Round settings
 
-Set the wind from 0 to 22 mph, rotate its heading, and select an 8-, 10- or 12-foot green speed. Larger green-speed values mean longer roll at the same launch speed. The gear menu also controls the tracer, full screen, and graphics quality. If a swing looks choppy, select **Gear → Graphics → Performance**. This lowers rendering cost while keeping the same swing timing and ball model.
+Set the wind from 0 to 22 mph, rotate its heading, and select an 8-, 10- or 12-foot green speed. Larger green-speed values mean longer roll at the same launch speed. **Gear → Time of day** offers Morning, Afternoon, and Golden Hour. The gear menu also controls the tracer, full screen, and graphics quality. If a swing looks choppy, select **Gear → Graphics → Performance**. This lowers rendering cost while keeping the same swing timing and ball model.
 
 Water or out of bounds adds one penalty stroke and returns the ball to its previous lie. A first shot into the lake leaves you playing your third stroke. The flag stays in. After holing out, press **Return** or choose **Next** on the result. In an 18-hole round that takes you from Eagle Bay to Cove Bend with your score intact. **Replay** shows the stroke again without changing the score. **Retry shot** undoes the last stroke. **Gear → Restart hole** clears the current hole. The final hole of the selected round opens the completed scorecard. Choose **New game** to play again.
 
@@ -118,7 +120,7 @@ Across the course, mowing passes catch light as the camera turns, and a short fr
 
 The golfer begins moving with the first press, turns as the power locks in and swings through the strike. The meter uses the press timestamp to register your input between frames. The camera follows the rising ball and centers it as the view switches to flight.
 
-Impact effects are ready before the first swing. While a ball is in flight, the game prepares the grass, map and club recommendation for the next shot in short steps. Skipping ahead finishes the same calculation immediately. Water ripples continue moving while a stationary camera reuses lake reflections. Fine stripes and grass fade into the distance to reduce shimmer. High and Ultra also soften leaf edges when multisampling is available.
+Impact effects are ready before the first swing. While a ball is in flight, the game prepares the grass, map and club recommendation for the next shot in short steps. Skipping ahead finishes the same calculation immediately. Wind moves the tree branches and lake ripples. Stronger winds add longer crests that break up the reflections. Fine stripes and grass fade into the distance to reduce shimmer. High and Ultra also soften leaf edges when multisampling is available.
 
 ## Golfer and swing
 
@@ -153,6 +155,7 @@ The 18 yardage sheets in **src/charts** are included in the build. After changin
 ```sh
 npm run test:browser
 npm run test:controls
+npm run test:camera
 npm run test:press
 npm run test:tablet
 npm run test:transitions

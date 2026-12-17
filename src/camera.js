@@ -39,16 +39,39 @@ function lens(eye, subject, fov, aperture = 0.22, focus = subject, blur = 0) {
   camera.updateProjectionMatrix()
   view = { aperture, focus: eye.distanceTo(focus), blur }
 }
-function setup(o, cam, t, action = false, replay = false) {
+function playerLens(eye, target, ball, fov, aperture, orbit, weight, putt) {
+  if (orbit && weight > 0) {
+    const offset = eye.clone().sub(target)
+    const radius = offset.length()
+    const bearing = Math.atan2(offset.x, offset.z) + orbit.yaw * weight
+    const pitch = Math.atan2(offset.y, hypot(offset.x, offset.z))
+    const tilt = clamp(pitch + orbit.pitch, 0.04, 1.04)
+    const lift = putt ? orbit.blend * weight : 0
+    const elevation = mix(pitch, tilt, weight)
+    const reach = mix(radius, max(radius, 3.35), lift) * Math.exp(orbit.zoom * weight)
+    target.y += (ball.y + 0.7 - target.y) * lift
+    if (putt) target.lerp(V(ball.x, target.y, ball.z), lift * 0.66)
+    eye.set(
+      target.x + sin(bearing) * cos(elevation) * reach,
+      target.y + sin(elevation) * reach,
+      target.z + cos(bearing) * cos(elevation) * reach,
+    )
+  }
+  lens(eye, target, fov, aperture, ball)
+}
+function setup(o, cam, t, action = false, replay = false, orbit = null, weight = 1) {
   const p = o.from,
+    putt = o.club === 9,
     // Keep the original view through small aim changes. Larger turns pull
     // the camera along so the post stays on screen and the player stays in frame.
     limit = min(0.17, camera.aspect * 0.19),
-    a =
-      o.club === 9 || cam === 1 || replay
-        ? o.aim
-        : o.aim - clamp(o.aim - (o.viewAim ?? o.aim), -limit, limit),
-    putt = o.club === 9,
+    a = replay
+      ? o.aim
+      : putt
+        ? o.viewAim ?? o.aim
+        : cam === 1
+          ? o.aim
+          : o.aim - clamp(o.aim - (o.viewAim ?? o.aim), -limit, limit),
     d = distance(p),
     wide = clamp(0.582 / camera.aspect, 1, 1.43)
   const compact = smooth(690, 490, viewport.height)
@@ -61,7 +84,7 @@ function setup(o, cam, t, action = false, replay = false) {
     const dist = clamp(d * 0.38 + 0.76, 0.94, 3.17) * wide
     const eye = along(p, a, 0.03, 0.18 + dist * 0.266, dist)
     const target = along(p, a, 0, 0.02, -min(1.5, d * 0.35))
-    lens(eye, target, 39, 0.135, vec(p))
+    playerLens(eye, target, vec(p), 39, 0.135, orbit, weight, true)
   } else if (side) {
     let eye = along(p, a, replay ? 4.15 : 2.9, 1.27, replay ? 2.46 : 3.53)
     lens(eye, along(p, a, -0.51, 0.994, 0.01), replay ? 33 : 36, 1.48, vec(p))
@@ -75,10 +98,10 @@ function setup(o, cam, t, action = false, replay = false) {
       0.828 - 0.224 * compact,
       -0.19,
     )
-    lens(eye, target, fov + 1 + compact * 6, 0.42, vec(p))
+    playerLens(eye, target, vec(p), fov + 1 + compact * 6, 0.42, orbit, weight, false)
   }
 }
-function follow(s, t, replay, cam) {
+function follow(s, t, replay, cam, orbit) {
   const { o, events, duration } = s,
     a = o.aim,
     p = o.from
@@ -91,8 +114,10 @@ function follow(s, t, replay, cam) {
   const putt = o.club === 9,
     chip = d < 40
   let visible = false
-  if (t < (putt ? min(0.7, duration * 0.38) : chip ? 0.49 : 1.06)) {
-    setup(o, cam, t, true, replay)
+  const departure = putt ? min(0.7, duration * 0.38) : chip ? 0.49 : 1.06
+  if (t < departure) {
+    const weight = 1 - smooth(departure * 0.1, departure, t)
+    setup(o, cam, t, true, replay, orbit, weight)
     visible = true
     if (!putt && !replay && cam !== 1 && t > 0) {
       // Ease onto the ball by the end of the follow-through. Match its
@@ -168,13 +193,14 @@ export function frame({
   glance = 0,
   pose = null,
   streak = true,
+  orbit = null,
 }) {
   const from = sim ? sim.o.from : o.from
   let p = sim ? at(sim, t) : from
   let show = mode === 'play'
   if (mode === 'intro' || mode === 'tour') fly(clock, mode === 'intro')
-  else if (sim) show = follow(sim, t, replay, cam)
-  else setup(o, cam, t)
+  else if (sim) show = follow(sim, t, replay, cam, replay ? null : orbit)
+  else setup(o, cam, t, false, false, orbit)
   if (custom) {
     show = !!custom.golfer
     lens(

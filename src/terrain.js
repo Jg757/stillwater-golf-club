@@ -133,7 +133,8 @@ void main(){
    float bladeL=dot(V.xz,dir);
    vec3 slope=normalize(wn);
    float sheen=pow(1.-sat(dot(V,slope)),4.7);
-   float slopeLight=clamp(dot(slope.xz,sun.xz)*1.21,-.076,.088);
+   float lowSun=1.+.44*smoothstep(.53,.18,sun.y);
+   float slopeLight=clamp(dot(slope.xz,sun.xz)*1.21*lowSun,-.12,.13);
    vec2 q=vec2(x,y);
    float streak=nv(q*vec2(78.,16.));
    float reel=(1.-smoothstep(.006,.026,footprint))*sin(x*114.+flow*42.+f*.9);

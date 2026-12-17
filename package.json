@@ -16,6 +16,7 @@
     "test:press": "node press-test.mjs",
     "test:yardage": "node yardage-test.mjs",
     "test:controls": "node control-test.mjs",
+    "test:camera": "node player-camera-test.mjs",
     "card": "node print-card.mjs",
     "benchmark:front": "node gamebench.mjs"
   },

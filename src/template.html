@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Play the Lake Course at Stillwater Golf Club. Choose regular or championship tees and explore all 18 holes with a live wind, shot tracer and illustrated scorecard.">
+<meta name="description" content="Play the Lake Course at Stillwater Golf Club. Explore all 18 holes with a free camera, wind-driven lake ripples, and three times of day.">
 <meta name="theme-color" content="#122e2b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%20-2%2048%2048%22%3E%3Crect%20x%3D%22-4%22%20y%3D%22-2%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23113931%22/%3E%3Cg%20stroke%3D%22%23f6d795%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23f6d795%22%20stroke%3D%22none%22%20d%3D%22M20%200Q19%206%2012%2013.5L17%2012Q14%2017%208%2021.3L15.5%2020Q12%2025%205%2029.4L13%2028L8%2032.5%2019%2030.6%2019%2036%2021%2036%2021%2030.6%2032%2032.5%2027%2028%2035%2029.4Q28%2025%2024.5%2020L32%2021.3Q26%2017%2023%2012L28%2013.5Q21%206%2020%200%22/%3E%0A%20%20%3Cpath%20d%3D%22M2%2035.5Q9%2034%2016%2035.5T30%2036L38%2035M9%2039.5Q14%2039%2020%2040T31%2039.5%22%20stroke-width%3D%221.55%22/%3E%3C/g%3E%3C/svg%3E">
 <title>Stillwater Golf Club · Lake Course</title>
@@ -149,13 +149,14 @@
   <label>Wind toward <input id="direction" type="range" min="0" max="359"><output id="deg"></output></label>
   <div id="windNote"></div>
   <label>Green speed<select id="stimp"><option value="8">8 ft</option><option value="10" selected>10 ft</option><option value="12">12 ft</option></select></label>
+  <label>Time of day<select id="daylight"><option value="morning">Morning</option><option value="afternoon" selected>Afternoon</option><option value="golden">Golden hour</option></select></label>
   <label>Graphics<select id="quality"><option value="2">Ultra</option><option value="1">High</option><option value="0">Performance</option></select></label>
   <label>Shot tracer<input type="checkbox" id="tracer" checked></label>
   <label>Sound<input type="checkbox" id="audio" checked></label>
  </div>
  <div class="row"><button id="walk" class="secondary">Fly over hole</button><button id="fullscreen" class="secondary">Full screen</button></div>
  <details id="info"><summary>Controls &amp; rules</summary>
-  <p>Drag the stick or fairway up to aim farther and down to aim closer. The top number is the distance from the ball to the stick. Below it is the distance from the stick to the pin. Tap − or + for one yard, or hold to keep moving.</p>
+  <p>Drag the aiming stick up to aim farther and down to aim closer. The top number is the distance from the ball to the stick. Below it is the distance from the stick to the pin. Tap − or + for one yard, or hold to keep moving.</p>
   <p>Drag sideways or use ← → to change direction. Hold Shift for fine adjustments. Use ↑ ↓ to change clubs and Q / E for draw or fade. The wind arrow points where the air is moving.</p>
   <p>Press Space or Swing to begin. For a carry shot, gold marks 100% of the club’s rated carry on level ground in calm air. Moving the stick only changes your aim and the distances you see. Press early for less power or push into orange for more. The meter returns through orange once, then resets.</p>
   <p>In Club and Pro, press a third time at the center of the return sweep. Early goes left, late goes right. Extra power tightens the zone and amplifies mistakes. Relaxed handles contact automatically. Esc cancels.</p>
@@ -163,7 +164,8 @@
   <p>Light rough costs a few yards. Taller grass takes more carry off the same swing. In rough, the club panel shows rated carry with the estimated loss in parentheses. Wind, slope and lie affect the shot. A water ball or out of bounds costs one penalty stroke and returns you to your previous lie.</p>
   <p>The yardage book closes when you select the putter. For other clubs, press B to expand it. Drag the marker, tap any spot, or adjust by a yard with [ and ]. Zoom with the wheel or a pinch. When zoomed, drag the background to pan. Save A to compare two lines. Press T to retry your previous shot.</p>
   <p>Press S for the scorecard or to practice a hole. After you hole out, press Return or select Next to continue. The last hole opens your final scorecard.</p>
-  <p>C changes the camera. R replays the last shot. M toggles sound. Esc closes menus. Space skips a flyover or replay.</p>
+  <p>Scroll or pinch over the course to zoom. Drag to move around the golfer, or Shift-drag to start from the standard view. While putting, drag to aim and Shift-drag to orbit. Click the camera or press C to reset. In the standard view, C cycles through the camera angles.</p>
+  <p>R replays the last shot. M toggles sound. Esc closes menus. Space skips a flyover or replay.</p>
  </details>
  <button id="resume" class="primary">Resume round</button>
  <button id="restart">Restart hole</button>

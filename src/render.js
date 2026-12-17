@@ -6,6 +6,34 @@ import { rng, hasWater } from './course.js'
 export { T }
 export const V = (...p) => new T.Vector3(...p)
 export const sun = V(-0.88, 0.68, 0.39).normalize()
+// Fixed weather for a round. Change the light direction and its color together
+// so geometry, reflection, local contact shadows and turf see the same sun.
+const daylight = {
+  morning: {
+    sun: [-0.91, 0.39, 0.27],
+    key: [1.04, 0.86, 0.63],
+    ambient: [0.94, 1.02, 1.1],
+    air: [0.95, 1.01, 1.04],
+    sky: [0.9, 0.98, 1.04],
+    glow: 1.12,
+  },
+  afternoon: {
+    sun: [-0.88, 0.68, 0.39],
+    key: [1.01, 0.878, 0.651],
+    ambient: [1, 1, 1],
+    air: [1, 1, 1],
+    sky: [1, 1, 1],
+    glow: 1,
+  },
+  golden: {
+    sun: [-0.94, 0.245, -0.24],
+    key: [1.34, 0.98, 0.59],
+    ambient: [0.97, 0.94, 0.92],
+    air: [1.13, 0.98, 0.9],
+    sky: [1.06, 0.94, 0.86],
+    glow: 1.47,
+  },
+}
 export const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(39, 1, 0.035, 5400)
 camera.layers.enable(1)
@@ -50,6 +78,11 @@ export const U = {
   time: uniform(0),
   backTee: uniform(0),
   sun: uniform(sun),
+  directTint: uniform(V(...daylight.afternoon.key)),
+  ambientTint: uniform(V(1, 1, 1)),
+  airTint: uniform(V(1, 1, 1)),
+  skyTint: uniform(V(1, 1, 1)),
+  skyGlow: uniform(1),
   tex: uniform(texture()),
   breeze: uniform(0.5),
   windDir: uniform(new T.Vector2(0.94, -0.35)),
@@ -72,7 +105,8 @@ export const U = {
 }
 export const common = `
 uniform float backTee, time, breeze, shPass, mirror, detail;
-uniform vec3 sun,ballPos,hole;
+uniform vec3 sun,ballPos,hole,directTint,ambientTint,airTint,skyTint;
+uniform float skyGlow;
 uniform vec4 stance, scar;
 uniform vec2 windDir;
 uniform vec2 aoBounds;
@@ -108,7 +142,7 @@ float occlusion(vec3 p){
  return texture2D(aoMap,clamp(uv,vec2(0.),vec2(1.))).r;
 }
 float cloudShadow(vec3 p){
- vec2 st=(p.xz-sun.xz*p.y/sun.y-time*windDir*.47)*.013;
+ vec2 st=(p.xz-sun.xz*p.y/max(.10,sun.y)-time*windDir*.47)*.013;
  return .58+.42*smoothstep(.229,.587,fb(st+vec2(8.1,4.61)));
 }
 vec3 haze(vec3 rgb,vec3 p){
@@ -116,12 +150,12 @@ vec3 haze(vec3 rgb,vec3 p){
  float dist=length(d);
  float s=pow(max(0.,dot(d/dist,sun)),5.);
  float a=1.-exp(-dist*(.00106+.00054*s)*exp(-max(0.,p.y-25.)*.00063));
- return mix(rgb,mix(vec3(.682,.801,.907),vec3(1.,.905,.755),s),a);
+ return mix(rgb,mix(vec3(.682,.801,.907),vec3(1.,.905,.755),s)*airTint,a);
 }
 vec3 light(vec3 base,vec3 n,float shadow,float ambient){
  float key=max(0.,dot(n,sun))*shadow;
- vec3 sky=mix(vec3(.315,.294,.229),vec3(.518,.618,.736),.5+.5*n.y)*ambient;
- vec3 direct=vec3(1.01,.878,.651)*key;
+ vec3 sky=mix(vec3(.315,.294,.229),vec3(.518,.618,.736),.5+.5*n.y)*ambient*ambientTint;
+ vec3 direct=directTint*key;
  return base*sqrt(sky*sky+direct*1.62);
 }
 `
@@ -215,7 +249,7 @@ void main(){
  vec3 horizon=vec3(.92,.932,.923)+vec3(.1,.047,-.01)*glow;
  vec3 blue=mix(vec3(.26,.545,.788),vec3(.077,.264,.506),h);
  vec3 c=mix(horizon,blue,1.-exp(-h*5.9));
- c+=vec3(.33,.235,.143)*glow+vec3(.64,.55,.38)*pow(d,110.);
+ c+=skyGlow*(vec3(.33,.235,.143)*glow+vec3(.64,.55,.38)*pow(d,110.));
  c+=vec3(1.,.84,.45)*smoothstep(.99992,.99998,d);
  if(v.y>0.){
  vec2 uv=v.xz/(h+.045)*1.32+vec2(23.4,11.3)-time*windDir*.0026;
@@ -226,7 +260,7 @@ void main(){
  c=mix(c,cumulus+glow*.17,a*.94);
  c+=.084*smoothstep(.49,.76,fb(uv*vec2(1.4,4.2)+8.))*(1.-a);
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c*skyTint,1.);
 }`,
     {},
     { side: T.BackSide, depthWrite: false, depthFunc: T.LessEqualDepth },
@@ -261,6 +295,7 @@ const postU = {
   aperture: uniform(0),
   blur: uniform(new T.Vector2()),
   hasLake: uniform(1),
+  lakeWind: uniform(4),
   splash: uniform(new T.Vector4(0, 0, 0, 100)),
   exposure: uniform(1),
 }
@@ -276,21 +311,32 @@ uniform sampler2D frame,depth,refl;
 uniform mat4 inv,reflection;
 uniform vec3 eye;
 uniform vec2 res,blur;
-uniform float focus,aperture,exposure,hasLake;
+uniform float focus,aperture,exposure,hasLake,lakeWind;
 uniform vec4 splash;
 vec3 pos(vec2 uv){
  float d=texture2D(depth,uv).r;
  vec4 r=inv*vec4(uv*2.-1.,d*2.-1.,1.);
  return r.xyz/r.w;
 }
-vec2 waves(vec2 p,float d){
- vec2 drift=windDir*time*(.32+.45*breeze);
- vec2 q=p*vec2(.83,1.33);
- vec2 slope=texture2D(tex,(q*.68-drift*.38)/512.).rg-.5;
- slope+=.78*(texture2D(tex,(q*2.43+drift*.64)/512.).gb-.5);
- slope+=.56*(texture2D(tex,(q*vec2(5.,12.)-drift)/512.).ba-.5);
- slope+=.36*(texture2D(tex,(p*vec2(17.,32.)+drift*2.)/512.).rg-.5);
- slope*=.056+.052*breeze;
+vec2 surfaceSlope(vec2 p,float wind,float chop,out float sheen,out float streak){
+ vec2 crosswind=vec2(-windDir.y,windDir.x);
+ vec2 q=vec2(dot(p,windDir),dot(p,crosswind));
+ // Slow gusts move across the lake, with longer crests perpendicular to the wind.
+ vec2 field=(q-vec2(time*.62,0.))*vec2(.047,.083);
+ vec2 gust=texture2D(tex,(field+vec2(93.4,68.7))/512.).rg;
+ vec2 a=vec2(.97,.24),b=vec2(.85,-.53),c=vec2(.99,-.14);
+ float rippleA=cos(dot(q,a)*2.6-time*2.48+gust.x*3.1);
+ float rippleB=cos(dot(q,b)*4.7-time*3.73+gust.y*4.2);
+ // Strong wind adds longer, faster-travelling crests without resetting wave phase.
+ float crest=cos(dot(q,c)*1.48-time*2.92+gust.y*3.6);
+ float pack=.64+.52*smoothstep(.18,.72,gust.x);
+ vec2 fine=texture2D(tex,(q*vec2(4.9,2.26)-vec2(time*4.28,time*.35))/512.).gb-.5;
+ float strength=.085+1.88*sqrt(wind)+.18*wind*wind;
+ vec2 slope=(pack*(.072*a*rippleA+.043*b*rippleB)+fine*.086)*strength;
+ slope+=c*(.156*chop*crest*pack);
+ sheen=((.62*rippleA+.38*rippleB)*min(strength,1.42)+.48*chop*crest)*pack;
+ streak=chop*smoothstep(.54,.98,crest)*smoothstep(.32,.73,gust.x);
+ slope=windDir*slope.x+crosswind*slope.y;
  if(splash.w<3.8){
  vec2 e=p-splash.xz;float r=length(e),a=r-1.52*splash.w;
  slope+=normalize(e+.0001)*cos(a*23.+ns(p*3.)*.65)*.21*exp(-a*a*5.-splash.w*.92);
@@ -298,13 +344,15 @@ vec2 waves(vec2 p,float d){
  return slope;
 }
 vec3 lake(vec3 p,vec3 bottom,vec3 ray,float d){
- vec2 grad=waves(p.xz,d);
+ float wind=sat(lakeWind/22.),chop=smoothstep(.19,.73,wind);
+ float sheen,streak;
+ vec2 grad=surfaceSlope(p.xz,wind,chop,sheen,streak);
  vec3 norm=normalize(vec3(grad.x,1.,grad.y));
  float deep=length(bottom-p),depthFactor=1.-exp(-deep*.65);
  vec4 a=reflection*vec4(p,1.);
  vec2 uv=a.xy/a.w*.5+.5;
  float scale=.94+clamp(26./d,.0,1.);
- vec2 ripple=grad*vec2(.125,.27)*scale;
+ vec2 ripple=grad*vec2(.145,.19)*scale;
  vec3 mirrored=texture2D(refl,clamp(uv+ripple,.001,.999)).rgb;
  vec2 ruv=vuv-ripple*.65*sat(deep);
  if(pos(ruv).y>0.)ruv=vuv;
@@ -313,15 +361,19 @@ vec3 lake(vec3 p,vec3 bottom,vec3 ray,float d){
  float sh=treeShadow(p);
  vec3 trans=mix(bed,pigment*(.67+.33*sh),depthFactor);
  float fres=.032+.93*pow(1.-sat(dot(-ray,norm)),3.75);
- float glint=pow(sat(dot(reflect(ray,norm),sun)),800.);
+ float lightAngle=sat(dot(reflect(ray,norm),sun));
+ float glint=pow(lightAngle,mix(420.,225.,chop))+.075*pow(lightAngle,88.);
  vec3 rgb=mix(trans,mirrored*vec3(.956,.991,1.),fres);
+ // Moving crests pick up a little more skylight, even away from direct sun.
+ float skySheen=(sheen*(.024+.026*wind)+.071*streak)*(.35+.65*fres);
+ rgb+=vec3(.78,.94,1.)*skySheen;
  if(splash.w<2.2){
  float r=length(p.xz-splash.xz);
  float turb=fb(p.xz*19.+splash.w*2.);
  float foam=smoothstep(.19,.79,turb)*exp(-r*r/(.048+.71*splash.w)-splash.w*2.25);
  rgb=mix(rgb,vec3(.87,.95,.97),foam);
  }
- return rgb+vec3(1.,.92,.73)*glint*sh*2.2;
+ return rgb+directTint*vec3(.990,1.048,1.121)*glint*sh*2.2;
 }
 void main(){
  vec2 uv=vuv;
@@ -407,6 +459,17 @@ export function registerGrove(callback) {
 export function invalidate() {
   dirty = true
   reflectionTime = -5
+}
+export function setTimeOfDay(name) {
+  const preset = daylight[name]
+  if (!preset) return
+  sun.set(...preset.sun).normalize()
+  U.directTint.value.set(...preset.key)
+  U.ambientTint.value.set(...preset.ambient)
+  U.airTint.value.set(...preset.air)
+  U.skyTint.value.set(...preset.sky)
+  U.skyGlow.value = preset.glow
+  invalidate()
 }
 export function resize(q = U.detail.value, scale = 0) {
   measureView()
@@ -515,4 +578,7 @@ export function draw({ time, player, flag, focus = 12, aperture = 0, blur = 0, f
 }
 export function ripple(p, t) {
   postU.splash.value.set(p.x, 0, p.z, t)
+}
+export function setLakeWind(mph) {
+  postU.lakeWind.value = mph
 }

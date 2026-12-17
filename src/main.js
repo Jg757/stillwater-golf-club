@@ -2,7 +2,7 @@ import { view as viewport, watchView } from './viewport.js'
 import { portraitReady } from './portrait.js'
 import { study } from './study.js'
 import { broadcast } from './director.js'
-import { camera, renderer, resize, U } from './render.js'
+import { camera, renderer, resize, setLakeWind, setTimeOfDay, U } from './render.js'
 import { buildHole } from './world.js'
 import { showBook, totals, result, number } from './score.js'
 import { holes, tees, compass, rounds } from './routing.js'
@@ -59,6 +59,7 @@ import {
 import { prepareGrass } from './groundcover.js'
 import { advice, adviceSteps, finishPlan, demoRound, optionsFor } from './caddie.js'
 import { frame, project, trajectory, placeCourse } from './camera.js'
+import { bindPlayerCamera } from './player-camera.js'
 import { map, loadChart, bindChart, closeChart, forgetChart } from './map.js'
 import { readGreen } from './break.js'
 import { aimPost, onLine, stockYards } from './range.js'
@@ -123,6 +124,20 @@ let messageTimer,
 const doc = document.body,
   lines = $('lines'),
   ink = lines.getContext('2d')
+const playerCamera = bindPlayerCamera($('world'), {
+  available: () =>
+    phase === 'idle' && !open && !$('lesson').open && !$('book').open && !$('confirmGame').open,
+  putting: () => putt(),
+  stopAiming,
+  enter: () => {
+    stopAiming()
+    cam = 0
+    $('angle').title = 'Reset camera (C)'
+    $('angle').setAttribute('aria-label', 'Reset camera')
+    notice(putt() ? 'Drag to aim the putt' : 'Free camera · Drag to look around', 1500)
+    needsPaint = true
+  },
+})
 function textIfChanged(el, value) {
   if (el.textContent !== String(value)) el.textContent = value
 }
@@ -149,6 +164,7 @@ const short = [
 const shotNames = ['Draw', 'Straight', 'Fade']
 function setPhase(p) {
   stopAiming()
+  playerCamera.cancelDrag()
   stopSweepAnimation()
   phase = p
   doc.dataset.phase = p
@@ -227,6 +243,7 @@ function toggleSound() {
 }
 function weather() {
   U.breeze.value = clamp(0.16 + o.wind * 0.062, 0.16, 1.23)
+  setLakeWind(o.wind)
   const wind = localWind(o.dir)
   U.windDir.value.set(sin(wind * DEG), -cos(wind * DEG))
   const rel = (wind - o.aim / DEG + 720) % 360
@@ -604,6 +621,7 @@ function titles() {
 }
 function reset(opening = false) {
   audio?.cancel()
+  resetPlayerCamera(true)
   forgetChart()
   closeChart()
   nextLie = null
@@ -645,9 +663,17 @@ function shape(by = 1) {
 }
 function view(n) {
   if (phase !== 'idle') return
-  cam = n ?? (cam + 1) % 3
+  if (playerCamera.active) {
+    resetPlayerCamera()
+    cam = n ?? 0
+  } else cam = n ?? (cam + 1) % 3
   notice([putt() ? 'Putting view' : 'Player view', 'Tee camera', 'Target preview'][cam], 900)
   needsPaint = true
+}
+function resetPlayerCamera(immediate) {
+  playerCamera.reset(immediate)
+  $('angle').title = 'Change camera (C)'
+  $('angle').setAttribute('aria-label', 'Change camera')
 }
 function live() {
   return ['shot', 'replay'].includes(phase)
@@ -1099,6 +1125,7 @@ function settings(value) {
   if (phase === 'loading' || value === open) return
   if (value) {
     stopAiming()
+    playerCamera.cancelDrag()
     cancelMeter()
     closeChart()
     notice('')
@@ -1298,7 +1325,12 @@ function bind() {
     $(id).oninput = () => {
       o[field] = Number($(id).value)
       weather()
+      if (field === 'wind' || field === 'dir') needsPaint = true
     }
+  }
+  $('daylight').onchange = () => {
+    setTimeOfDay($('daylight').value)
+    needsPaint = true
   }
   $('quality').value = gfx
   $('quality').onchange = () => {
@@ -1436,11 +1468,13 @@ function bind() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopAiming()
+      playerCamera.cancelDrag()
       cancelMeter()
     }
   })
   addEventListener('blur', () => {
     stopAiming()
+    playerCamera.cancelDrag()
     cancelMeter()
     keys.clear()
     angleHeld = 0
@@ -1449,6 +1483,7 @@ function bind() {
 }
 function advance(dt, stamp) {
   clock += dt
+  if (playerCamera.step(dt)) needsPaint = true
   if (phase !== 'power') glance = max(0, glance - dt * 4)
   if (phase === 'intro') {
     $('intro').style.opacity = clamp((5.6 - clock) / 1.1)
@@ -1546,7 +1581,11 @@ function paint() {
   }
   const grid = mode === 'play' && !now && putt() && cam === 0 && o.level === 2 && gridEnabled
   readGreen(grid ? o.from : null)
-  const p = frame({ o, sim: now, t, cam, mode, clock, glance, pose, replay: phase === 'replay' })
+  const p = frame({
+    o, sim: now, t, cam, mode, clock, glance, pose,
+    replay: phase === 'replay',
+    orbit: playerCamera.orbit,
+  })
   if (live()) telemetry(p)
   if (needsPaint || now || mode !== 'play') {
     const guide = mode === 'play' && !now ? plan : null
